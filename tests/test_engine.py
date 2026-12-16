@@ -10,3 +10,15 @@ def test_workspace_is_confined(tmp_path, monkeypatch):
 
 def test_command_not_allowlisted(tmp_path):
     with pytest.raises(ValueError): run_allowlisted(tmp_path,'powershell', ['-Command','echo unsafe'])
+
+
+def test_command_path_cannot_bypass_allowlist(tmp_path):
+    for command in (
+        "/usr/bin/python",
+        "./python",
+        "../python",
+        r"C:\\Windows\\System32\\python.exe",
+        r"..\\python",
+    ):
+        with pytest.raises(ValueError, match="not a filesystem path"):
+            run_allowlisted(tmp_path, command, ["-c", "print('blocked')"])
