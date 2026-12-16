@@ -12,8 +12,7 @@ def confined_root(raw: str) -> Path:
     return root
 
 def run_allowlisted(root: Path, command: str, args: list[str], timeout: int=120):
-    name=Path(command).name.lower()
-    if name not in ALLOWED_COMMANDS: raise ValueError(f"Command not allowlisted: {name}")
+    # Normalize Windows separators and the executable suffix so sys.executable\n    # (typically python.exe) is recognized by the same allowlist on Windows.\n    name=command.replace('\\\\','/').rsplit('/',1)[-1].lower()\n    if name.endswith('.exe'): name=name[:-4]\n    if name not in ALLOWED_COMMANDS: raise ValueError(f"Command not allowlisted: {name}")
     if any('\x00' in a for a in args): raise ValueError("NUL byte in argument")
     # Use argument arrays, never shell=True. This is not a hostile-code sandbox.
     argv=[command,*args]
