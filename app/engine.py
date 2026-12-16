@@ -11,11 +11,14 @@ def confined_root(raw: str) -> Path:
     root.mkdir(parents=True, exist_ok=True)
     return root
 
-def run_allowlisted(root: Path, command: str, args: list[str], timeout: int=120):
-    # Normalize Windows separators and the executable suffix so sys.executable
-    # (typically python.exe) is recognized by the same allowlist on Windows.
+def _allowlist_name(command: str) -> str:
+    """Return a platform-neutral executable basename for allowlist checks."""
     name=command.replace("\\", "/").rsplit("/",1)[-1].lower()
-    if name.endswith(".exe"): name=name[:-4]
+    return name[:-4] if name.endswith(".exe") else name
+
+def run_allowlisted(root: Path, command: str, args: list[str], timeout: int=120):
+    # sys.executable is commonly named python.exe on Windows.
+    name=_allowlist_name(command)
     if name not in ALLOWED_COMMANDS: raise ValueError(f"Command not allowlisted: {name}")
     if any('\x00' in a for a in args): raise ValueError("NUL byte in argument")
     # Use argument arrays, never shell=True. This is not a hostile-code sandbox.
