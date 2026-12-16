@@ -10,3 +10,9 @@ def test_workspace_is_confined(tmp_path, monkeypatch):
 
 def test_command_not_allowlisted(tmp_path):
     with pytest.raises(ValueError): run_allowlisted(tmp_path,'powershell', ['-Command','echo unsafe'])
+
+def test_allowlist_normalizes_windows_python_executable():
+    from app.engine import _allowlist_name
+    assert _allowlist_name(r"C:\\Python311\\python.exe") == "python"
+    assert _allowlist_name("pytest.EXE") == "pytest"
+    assert _allowlist_name("/usr/bin/python") == "python"
