@@ -22,3 +22,9 @@ def test_command_path_cannot_bypass_allowlist(tmp_path):
     ):
         with pytest.raises(ValueError, match="not a filesystem path"):
             run_allowlisted(tmp_path, command, ["-c", "print('blocked')"])
+
+
+def test_allowlisted_bare_command_still_executes(tmp_path):
+    result = run_allowlisted(tmp_path, "python", ["-c", "print('allowlisted')"])
+    assert result["returncode"] == 0
+    assert result["stdout"].strip() == "allowlisted"
