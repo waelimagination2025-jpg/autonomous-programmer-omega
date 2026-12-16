@@ -1,5 +1,5 @@
 from pathlib import Path
-import subprocess, sys
+import subprocess
 from .config import WORKSPACE_ROOT, ALLOWED_COMMANDS
 from .db import event
 
@@ -24,5 +24,4 @@ def run_allowlisted(root: Path, command: str, args: list[str], timeout: int=120)
     return {"argv":argv,"returncode":result.returncode,"stdout":result.stdout[-12000:],"stderr":result.stderr[-12000:]}
 
 def run_tests(root: Path):
-    py=sys.executable
-    return run_allowlisted(root,py,["-m","pytest","-q"],timeout=300)
+    return run_allowlisted(root,"python",["-m","pytest","-q"],timeout=300)
