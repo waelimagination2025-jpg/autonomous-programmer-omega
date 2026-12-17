@@ -23,6 +23,7 @@ def test_run_tests_accepts_windows_python_executable(tmp_path, monkeypatch):
 
     executable = r"C:\\Python311\\python.exe"
     monkeypatch.setattr(engine.sys, "executable", executable)
+    monkeypatch.setattr(engine, "event", lambda *args, **kwargs: None)
     monkeypatch.setattr(
         engine.subprocess,
         "run",
